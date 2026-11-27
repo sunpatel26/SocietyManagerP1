@@ -1,0 +1,24 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<h1 class="text-danger form-title">@await Html.PartialAsync("_Icon", "close") Error.</h1>
+<h2 class="text-danger">An error occurred while processing your request.</h2>
+<p>We couldn’t complete your request. Please try again later.</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.TicketNumber))
+{
+    <div class="alert alert-info" role="status">
+        A support ticket was created for this error. Reference: <strong>@Model.TicketNumber</strong>.
+    </div>
+}
+
+@if (Model.ShowRequestId)
+{
+    <p>
+        <strong>Request ID:</strong> <code>@Model.RequestId</code>
+    </p>
+}
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">Return to dashboard</a>

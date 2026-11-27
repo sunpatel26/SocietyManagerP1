@@ -1,0 +1,133 @@
+@model SocietyManager.Controllers.OrganizationMasterDataPageModel
+@{
+    ViewData["Title"] = "Master data";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">ORGANIZATION SETTINGS</span>
+        <h1>@await Html.PartialAsync("_Icon", "settings") Master data</h1>
+        <p>Configure organization-specific categories, statuses, and unit types.</p>
+    </div>
+</div>
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info" role="status">@message</div>
+}
+
+<section class="master-create-shell">
+    <div class="master-create-heading">
+        <div>
+            <span class="unit-section-kicker">ADD VALUE</span>
+            <h2>Create a master value</h2>
+        </div>
+    </div>
+    <form asp-action="AddMasterValue" method="post" class="master-create-form">
+        <div class="master-field">
+            <label for="masterType">Master category</label>
+            <select id="masterType" name="typeCode" class="form-select" required>
+                <option value="">Select master</option>
+                @foreach (var type in Model.Types)
+                {
+                    <option value="@type.Code">@type.Name</option>
+                }
+            </select>
+        </div>
+        <div class="master-field">
+            <label for="masterCode">Code</label>
+            <input id="masterCode" name="code" class="form-control" maxlength="60" placeholder="UNIQUE-CODE" required />
+        </div>
+        <div class="master-field">
+            <label for="masterName">Display name</label>
+            <input id="masterName" name="name" class="form-control" maxlength="100" placeholder="Display name" required />
+        </div>
+        <button type="submit" class="btn btn-primary">@await Html.PartialAsync("_Icon", "plus") Add value</button>
+    </form>
+</section>
+
+<div class="master-data-layout">
+    <nav class="master-category-tabs" aria-label="Master data categories">
+        @for (var i = 0; i < Model.Types.Count; i++)
+        {
+            var type = Model.Types[i];
+            var entries = Model.Entries.Where(entry => entry.TypeCode == type.Code).ToList();
+            <button type="button"
+                    class="master-category-tab @(i == 0 ? "active" : "")"
+                    data-master-target="master-@type.Code"
+                    aria-selected="@(i == 0 ? "true" : "false")">
+                <span>@type.Name</span>
+                <span class="master-tab-count">@entries.Count</span>
+            </button>
+        }
+    </nav>
+
+    <div class="master-value-panels">
+        @for (var i = 0; i < Model.Types.Count; i++)
+        {
+            var type = Model.Types[i];
+            var entries = Model.Entries.Where(entry => entry.TypeCode == type.Code).ToList();
+            var activeCount = entries.Count(entry => entry.IsActive);
+            <section id="master-@type.Code" class="master-value-panel @(i == 0 ? "active" : "")">
+                <div class="master-panel-heading">
+                    <div>
+                        <span class="unit-section-kicker">MASTER VALUES</span>
+                        <h2>@type.Name</h2>
+                    </div>
+                    <div class="master-status-summary">
+                        <span><b>@activeCount</b> active</span>
+                        <span><b>@(entries.Count - activeCount)</b> deactivated</span>
+                    </div>
+                </div>
+
+                @if (entries.Count == 0)
+                {
+                    <div class="master-empty">No values have been added for this category.</div>
+                }
+                else
+                {
+                    <div class="master-value-grid">
+                        @foreach (var entry in entries)
+                        {
+                            <article class="master-value-card @(entry.IsActive ? "" : "inactive")">
+                                <div class="master-value-main">
+                                    <span class="master-value-code">@entry.Code</span>
+                                    <h3>@entry.Name</h3>
+                                </div>
+                                <div class="master-value-actions">
+                                    <span class="status-pill @(entry.IsActive ? "status-active" : "status-inactive")">
+                                        @(entry.IsActive ? "Active" : "Deactivated")
+                                    </span>
+                                    <form asp-action="ToggleMasterValue" method="post">
+                                        <input type="hidden" name="id" value="@entry.Id" />
+                                        <button type="submit" class="btn btn-sm @(entry.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                            @await Html.PartialAsync("_Icon", entry.IsActive ? "close" : "check")
+                                            @(entry.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+        }
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('[data-master-target]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            document.querySelectorAll('[data-master-target]').forEach(function (item) {
+                item.classList.remove('active');
+                item.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.master-value-panel').forEach(function (panel) {
+                panel.classList.remove('active');
+            });
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            var panel = document.getElementById(tab.dataset.masterTarget);
+            if (panel) panel.classList.add('active');
+        });
+    });
+</script>

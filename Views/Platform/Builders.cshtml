@@ -1,0 +1,67 @@
+@model SocietyManager.Controllers.BuildersPageModel
+@{
+    ViewData["Title"] = "Platform builders";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">PLATFORM ADMINISTRATION</span>
+        <h1>@await Html.PartialAsync("_Icon", "members") Platform Builders</h1>
+        <p>Builders can create organizations and manage only the organizations assigned to their account.</p>
+    </div>
+</div>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info" role="status">@message</div>
+}
+
+<div class="form-shell">
+    <h2 class="section-title mt-0">Create Builder account</h2>
+    <form asp-action="CreateBuilder" method="post">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Input.FirstName" class="form-label"></label>
+                <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+                <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Input.LastName" class="form-label"></label>
+                <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+                <span asp-validation-for="Input.LastName" class="text-danger"></span>
+            </div>
+        </div>
+        <label asp-for="Input.Email" class="mt-3"></label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+        <label asp-for="Input.Mobile" class="mt-3"></label>
+        <input asp-for="Input.Mobile" class="form-control" autocomplete="tel" />
+        <span asp-validation-for="Input.Mobile" class="text-danger"></span>
+        <label asp-for="Input.Password" class="mt-3"></label>
+        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+        <label asp-for="Input.ConfirmPassword" class="mt-3"></label>
+        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+        <button type="submit" class="btn btn-primary mt-4">@await Html.PartialAsync("_Icon", "user") Create Builder</button>
+    </form>
+</div>
+
+<h2 class="section-title">Current Builders</h2>
+<div class="builder-grid">
+    @foreach (var builder in Model.Builders)
+    {
+        <article class="record-card builder-card">
+            <div>
+                <h2>@builder.FirstName @builder.LastName</h2>
+                <p>@builder.Email</p>
+            </div>
+            <span class="role-pill">Platform Builder</span>
+        </article>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

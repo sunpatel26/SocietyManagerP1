@@ -1,0 +1,3 @@
+@model IEnumerable<SocietyManager.Models.WorkItem>
+@{ ViewData["Title"] = "Work tracking"; }
+<div class="page-heading"><div><span class="eyebrow">ORGANIZATION</span><h1>@await Html.PartialAsync("_Icon", "work") Work tracking</h1><p>Assignments and due dates.</p></div>@if(User.HasClaim("organization_permission", SocietyManager.Models.PermissionCodes.ManageWork)){<a class="btn btn-primary" asp-action="NewWork">@await Html.PartialAsync("_Icon", "plus") Create work item</a>}</div><div class="record-list">@foreach(var x in Model){<article class="record-card"><div><small>@(x.DueOn?.ToString("dd MMM yyyy") ?? "No due date")</small><h2>@x.Title</h2><p>@x.Notes</p></div><span class="status-pill">@x.Status</span></article>}</div>

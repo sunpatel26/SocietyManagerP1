@@ -1,0 +1,6 @@
+@model IEnumerable<SocietyManager.Models.Department>
+@{ ViewData["Title"] = "Departments"; }
+<div class="page-heading"><div><span class="eyebrow">ORGANIZATION</span><h1>@await Html.PartialAsync("_Icon", "departments") Departments</h1><p>Teams supporting the society.</p></div></div>
+@if(TempData["Message"] is string message){<div class="alert alert-info">@message</div>}
+@if(User.HasClaim("organization_permission", SocietyManager.Models.PermissionCodes.ManageDepartments)){<form asp-action="AddDepartment" class="inline-form mb-4"><input name="name" class="form-control" placeholder="Department name" required/><input name="description" class="form-control" placeholder="Description (optional)"/><button class="btn btn-primary">@await Html.PartialAsync("_Icon", "plus") Add department</button></form>}
+<div class="row g-3">@foreach(var x in Model){<div class="col-12 col-md-6 col-lg-4"><article class="module-card"><span class="module-icon">◎</span><span class="flex-grow-1"><b>@x.Name</b><small>@x.Description</small></span>@if(User.HasClaim("organization_permission", SocietyManager.Models.PermissionCodes.ManageDepartments)){<a asp-action="EditDepartment" asp-route-id="@x.Id" class="btn btn-sm btn-outline-primary">@await Html.PartialAsync("_Icon", "edit") Edit</a>}</article></div>}</div>

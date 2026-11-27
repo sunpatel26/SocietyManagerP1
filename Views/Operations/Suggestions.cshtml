@@ -1,0 +1,3 @@
+@model IEnumerable<SocietyManager.Models.SuggestionRecord>
+@{ ViewData["Title"] = "Suggestions"; }
+<div class="page-heading"><div><span class="eyebrow">COMMUNITY</span><h1>@await Html.PartialAsync("_Icon", "suggestion") Suggestions</h1><p>Ideas from residents and committee members.</p></div><a class="btn btn-primary" asp-action="NewSuggestion">@await Html.PartialAsync("_Icon", "plus") Share an idea</a></div><div class="record-list">@foreach(var x in Model){<article class="record-card"><div><small>@x.Number · @x.CreatedOn.ToLocalTime().ToString("dd MMM yyyy")</small><h2>@x.Title</h2><p>@x.Description</p></div><span class="status-pill">@x.Status</span></article>}</div>

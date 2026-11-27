@@ -1,0 +1,61 @@
+@model SocietyManager.Models.ErrorTicket
+@{
+    ViewData["Title"] = $"Ticket {Model.TicketNumber}";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">ERROR TICKET</span>
+        <h1>@await Html.PartialAsync("_Icon", "complaint") @Model.TicketNumber</h1>
+        <p>@Model.CreatedOn.ToLocalTime().ToString("f") · @(Model.OrganizationName ?? "No organization")</p>
+    </div>
+    <span class="status-pill">@Model.Status</span>
+</div>
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
+<section class="record-card error-ticket-detail">
+    <div>
+        <h2>Error details</h2>
+        <dl>
+            <dt>Reported by</dt>
+            <dd>@(Model.ReporterEmail ?? "Anonymous")</dd>
+            <dt>Request path</dt>
+            <dd>@Model.Path</dd>
+            <dt>Exception type</dt>
+            <dd>@Model.ExceptionType</dd>
+            <dt>Message</dt>
+            <dd class="error-ticket-message">@Model.ErrorMessage</dd>
+        </dl>
+        @if (!string.IsNullOrWhiteSpace(Model.StackTrace))
+        {
+            <details>
+                <summary>Stack trace</summary>
+                <pre class="error-ticket-stack">@Model.StackTrace</pre>
+            </details>
+        }
+    </div>
+</section>
+
+<div class="form-shell error-ticket-update">
+    <h2>Update ticket</h2>
+    <form asp-action="Update" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <label for="status" class="form-label">Status</label>
+        <select id="status" name="status" class="form-select" required>
+            @foreach (var status in SocietyManager.Models.ErrorTicketStatuses.All)
+            {
+                <option value="@status" selected="@(Model.Status == status)">@status</option>
+            }
+        </select>
+        <label for="statusMessage" class="form-label mt-3">Update for reporter (optional)</label>
+        <textarea id="statusMessage" name="statusMessage" class="form-control" rows="3" maxlength="2000">@Model.StatusMessage</textarea>
+        <p class="form-text">The reporter will receive an email with the new status and this message.</p>
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Save and notify reporter</button>
+            <a asp-action="Index" class="btn btn-outline-primary">Back to tickets</a>
+        </div>
+    </form>
+</div>

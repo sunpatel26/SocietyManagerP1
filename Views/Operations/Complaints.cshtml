@@ -1,0 +1,4 @@
+@model IEnumerable<SocietyManager.Models.ComplaintRecord>
+@{ ViewData["Title"] = "Complaints"; }
+<div class="page-heading"><div><span class="eyebrow">COMMUNITY</span><h1>@await Html.PartialAsync("_Icon", "complaint") Complaints</h1><p>Report an issue and follow it through resolution.</p></div><a class="btn btn-primary" asp-action="NewComplaint">@await Html.PartialAsync("_Icon", "plus") New complaint</a></div>
+<div class="record-list">@foreach(var x in Model){<article class="record-card"><div><small>@x.Number · @x.Priority priority</small><h2>@x.Title</h2><p>@x.Description</p>@if(!string.IsNullOrWhiteSpace(x.Resolution)){<p class="text-success">@x.Resolution</p>}</div><span class="status-pill">@x.Status</span></article>}</div>

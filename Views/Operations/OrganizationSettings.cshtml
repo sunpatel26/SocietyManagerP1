@@ -1,0 +1,69 @@
+@model SocietyManager.Controllers.OrganizationProfileModel
+@{
+    ViewData["Title"] = "Organization profile";
+    var canEdit = ViewBag.CanEditOrganization is true;
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">ORGANIZATION SETTINGS</span>
+        <h1>@await Html.PartialAsync("_Icon", "building") Organization profile</h1>
+        <p>@(canEdit ? "Update society details, currency, and maintenance billing day." : "View your organization's profile details.")</p>
+    </div>
+</div>
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
+<div class="form-shell">
+    <form asp-action="OrganizationSettings" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
+        {
+            <div class="organization-logo-preview">
+                <img src="@Model.LogoPath" alt="Current organization logo" />
+                <span>Current organization logo</span>
+            </div>
+        }
+        @if (canEdit)
+        {
+            <label asp-for="Logo" class="form-label"></label>
+            <input asp-for="Logo" class="form-control" type="file" accept="image/png,image/jpeg,image/webp" />
+            <span asp-validation-for="Logo" class="text-danger"></span>
+            <small class="form-text">Upload a PNG, JPEG, or WebP image (maximum 2 MB) to replace the current logo.</small>
+        }
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" autocomplete="organization" readonly="@(!canEdit)" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+        <label asp-for="Type" class="form-label mt-3"></label>
+        <input asp-for="Type" class="form-control" readonly="@(!canEdit)" />
+        <span asp-validation-for="Type" class="text-danger"></span>
+        <label asp-for="Address" class="form-label mt-3"></label>
+        <textarea asp-for="Address" class="form-control" rows="2" readonly="@(!canEdit)"></textarea>
+        <span asp-validation-for="Address" class="text-danger"></span>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label mt-3"></label>
+                <input asp-for="Phone" class="form-control" autocomplete="tel" readonly="@(!canEdit)" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Currency" class="form-label mt-3"></label>
+                <input asp-for="Currency" class="form-control" readonly="@(!canEdit)" />
+                <span asp-validation-for="Currency" class="text-danger"></span>
+            </div>
+        </div>
+        <label asp-for="MaintenanceDueDay" class="form-label mt-3"></label>
+        <input asp-for="MaintenanceDueDay" class="form-control" type="number" min="1" max="28" readonly="@(!canEdit)" />
+        <span asp-validation-for="MaintenanceDueDay" class="text-danger"></span>
+        @if (canEdit)
+        {
+            <button type="submit" class="btn btn-primary mt-4">@await Html.PartialAsync("_Icon", "check") Save profile</button>
+        }
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

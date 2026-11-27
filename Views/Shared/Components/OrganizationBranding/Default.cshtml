@@ -1,0 +1,27 @@
+@model SocietyManager.ViewComponents.OrganizationBrandingModel
+@{
+    var hasOrganization = !string.IsNullOrWhiteSpace(Model.OrganizationName);
+    var brandName = hasOrganization ? Model.OrganizationName! : "Society Manager";
+    var logoPath = hasOrganization ? Model.LogoPath : null;
+}
+<a class="navbar-brand organization-brand" asp-area="" asp-controller="Home" asp-action="Index">
+    @if (!string.IsNullOrWhiteSpace(logoPath))
+    {
+        <img class="organization-brand-logo" src="@logoPath" alt="" />
+    }
+    else if (hasOrganization)
+    {
+        <span class="organization-brand-fallback" aria-hidden="true">@brandName[..1].ToUpperInvariant()</span>
+    }
+    else
+    {
+        <img class="organization-brand-logo" src="~/images/logos/logo-64x64.png" alt="" />
+    }
+    <span class="organization-brand-copy">
+        <span class="organization-brand-name" id="appSidebarLabel">@brandName</span>
+        @if (hasOrganization)
+        {
+            <small>Powered by Society Manager Application</small>
+        }
+    </span>
+</a>

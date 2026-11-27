@@ -1,0 +1,57 @@
+@model SocietyManager.Controllers.ErrorTicketsIndexModel
+@{
+    ViewData["Title"] = "Error tickets";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">PLATFORM</span>
+        <h1>@await Html.PartialAsync("_Icon", "complaint") Error tickets</h1>
+        <p>Review unexpected application errors and update their status.</p>
+    </div>
+</div>
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
+<form asp-action="Index" method="get" class="member-filter-shell">
+    <label for="ticketStatus" class="form-label">Status</label>
+    <div class="d-flex flex-wrap gap-2">
+        <select id="ticketStatus" name="status" class="form-select" style="max-width: 240px">
+            <option value="">All statuses</option>
+            @foreach (var status in SocietyManager.Models.ErrorTicketStatuses.All)
+            {
+                <option value="@status" selected="@(Model.Status == status)">@status</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-action="Index" class="btn btn-outline-primary">Clear</a>
+    </div>
+</form>
+
+<div class="record-list">
+    @foreach (var ticket in Model.Tickets)
+    {
+        <article class="record-card error-ticket-card">
+            <div>
+                <div class="member-card-heading">
+                    <h2>@ticket.TicketNumber</h2>
+                    <span class="status-pill">@ticket.Status</span>
+                </div>
+                <p>@ticket.ExceptionType · @ticket.Path</p>
+                <p>@ticket.ErrorMessage</p>
+                <small>
+                    @ticket.CreatedOn.ToLocalTime().ToString("g")
+                    · @(ticket.OrganizationName ?? "No organization")
+                    · @(ticket.ReporterEmail ?? "Anonymous")
+                </small>
+            </div>
+            <a asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-outline-primary">Review ticket</a>
+        </article>
+    }
+    @if (Model.Tickets.Count == 0)
+    {
+        <div class="empty-panel">No error tickets match this status.</div>
+    }
+</div>

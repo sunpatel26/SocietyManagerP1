@@ -1,0 +1,93 @@
+@model SocietyManager.Controllers.RolesAndPermissionsPageModel
+@{
+    ViewData["Title"] = "Roles & permissions";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">ORGANIZATION SETTINGS</span>
+        <h1>@await Html.PartialAsync("_Icon", "lock") Roles &amp; permissions</h1>
+        <p>Configure access to organization features for each role.</p>
+    </div>
+</div>
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info" role="status">@message</div>
+}
+
+<div class="form-shell">
+    <h2 class="section-title mt-0">Create organization role</h2>
+    <form asp-action="CreateOrganizationRole" method="post">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="NewRole.Code" class="form-label"></label>
+                <input asp-for="NewRole.Code" class="form-control" placeholder="e.g. FacilityManager" />
+            </div>
+            <div class="col-md-5">
+                <label asp-for="NewRole.Name" class="form-label"></label>
+                <input asp-for="NewRole.Name" class="form-control" placeholder="e.g. Facility Manager" />
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">@await Html.PartialAsync("_Icon", "plus") Create role</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="record-list">
+    @foreach (var role in Model.Roles)
+    {
+        <article class="record-card role-permission-card">
+            <div class="w-100">
+                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <h2>@role.Name</h2>
+                            <span class="role-pill">@role.Code</span>
+                            <span class="status-pill @(role.IsActive ? "status-active" : "status-inactive")">
+                                @(role.IsActive ? "Active" : "Deactivated")
+                            </span>
+                            @if (role.IsSystem)
+                            {
+                                <span class="status-pill">Built-in</span>
+                            }
+                        </div>
+                    </div>
+                    @if (!role.IsSystem)
+                    {
+                        <form asp-action="ToggleOrganizationRole" method="post">
+                            <input type="hidden" name="id" value="@role.Id" />
+                            <button type="submit" class="btn btn-sm @(role.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                @await Html.PartialAsync("_Icon", role.IsActive ? "close" : "check")
+                                @(role.IsActive ? "Deactivate role" : "Activate role")
+                            </button>
+                        </form>
+                    }
+                </div>
+
+                <form asp-action="UpdateRolePermissions" method="post" class="mt-3">
+                    <input type="hidden" name="roleMasterId" value="@role.Id" />
+                    <div class="row g-2">
+                        @foreach (var permission in role.Permissions)
+                        {
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <label class="form-check">
+                                    @if (permission.IsGranted)
+                                    {
+                                        <input class="form-check-input" type="checkbox" name="permissionCodes" value="@permission.Code" checked />
+                                    }
+                                    else
+                                    {
+                                        <input class="form-check-input" type="checkbox" name="permissionCodes" value="@permission.Code" />
+                                    }
+                                    <span class="form-check-label">@permission.Name</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary mt-3">@await Html.PartialAsync("_Icon", "check") Save permissions</button>
+                </form>
+            </div>
+        </article>
+    }
+</div>

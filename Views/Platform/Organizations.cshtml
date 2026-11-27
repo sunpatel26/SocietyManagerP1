@@ -1,0 +1,75 @@
+@model SocietyManager.Controllers.PlatformOrganizationsPageModel
+@{
+    ViewData["Title"] = "Platform organizations";
+    var isBuilder = User.IsInRole(SocietyManager.Models.PlatformRoleCodes.Builder);
+    var canCreate = User.IsInRole(SocietyManager.Models.PlatformRoleCodes.SuperDeveloper) || isBuilder;
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">PLATFORM</span>
+        <h1>@await Html.PartialAsync("_Icon", "building") Organizations</h1>
+        <p>@(isBuilder ? "Manage the organizations assigned to your Builder account." : "View and manage all platform organizations.")</p>
+    </div>
+    @if (canCreate)
+    {
+        <div class="d-flex gap-2">
+            @if (Model.IsSuperDeveloper)
+            {
+                <a asp-action="Builders" class="btn btn-outline-primary">@await Html.PartialAsync("_Icon", "members") Builders</a>
+            }
+            <a asp-action="CreateOrganization" class="btn btn-primary">@await Html.PartialAsync("_Icon", "plus") Create organization</a>
+        </div>
+    }
+</div>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-info" role="status">@message</div>
+}
+
+<div class="organization-grid">
+    @foreach (var row in Model.Organizations)
+    {
+        var organization = row.Organization;
+        <article class="organization-card">
+            <div class="organization-card-content">
+                <div class="organization-card-heading">
+                    @if (!string.IsNullOrWhiteSpace(organization.LogoPath))
+                    {
+                        <img class="organization-card-logo" src="@organization.LogoPath" alt="@organization.Name logo" />
+                    }
+                    else
+                    {
+                        <span class="organization-card-logo-fallback" aria-hidden="true">@organization.Name[..1].ToUpperInvariant()</span>
+                    }
+                    <div class="organization-card-title">
+                        <h2>@organization.Name</h2>
+                        <span class="status-pill @(organization.IsActive ? "status-active" : "status-inactive")">
+                            @(organization.IsActive ? "Active" : "Deactivated")
+                        </span>
+                    </div>
+                </div>
+                <p>@organization.Type · @organization.Currency · Due day @organization.MaintenanceDueDay</p>
+                <p class="organization-member-count">@row.MemberCount member@(row.MemberCount == 1 ? "" : "s")</p>
+                @if (!string.IsNullOrWhiteSpace(organization.Address))
+                {
+                    <p class="organization-address">@organization.Address</p>
+                }
+                <p class="organization-builder">Builder: @(row.BuilderEmail ?? "Unassigned")</p>
+            </div>
+            <div class="organization-actions d-flex gap-2 flex-wrap">
+                <a asp-action="EditOrganization" asp-route-id="@organization.Id" class="btn btn-sm btn-outline-primary">
+                    @await Html.PartialAsync("_Icon", "edit") Edit
+                </a>
+                <form asp-action="ToggleOrganization" method="post">
+                    <input type="hidden" name="id" value="@organization.Id" />
+                    <button type="submit" class="btn btn-sm @(organization.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                        @await Html.PartialAsync("_Icon", organization.IsActive ? "close" : "check")
+                        @(organization.IsActive ? "Deactivate" : "Activate")
+                    </button>
+                </form>
+            </div>
+        </article>
+    }
+</div>

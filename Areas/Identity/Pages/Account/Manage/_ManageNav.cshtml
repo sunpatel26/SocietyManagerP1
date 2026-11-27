@@ -1,0 +1,18 @@
+@{
+    var activePage = ViewData["ActivePage"]?.ToString();
+}
+
+<ul class="nav nav-pills flex-column">
+    <li class="nav-item">
+        <a class="nav-link @(activePage == "Index" ? "active" : "")" aria-current="@(activePage == "Index" ? "page" : null)" asp-page="./Index">Profile</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(activePage == "Email" ? "active" : "")" aria-current="@(activePage == "Email" ? "page" : null)" asp-page="./Email">Email</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(activePage == "ChangePassword" ? "active" : "")" aria-current="@(activePage == "ChangePassword" ? "page" : null)" asp-page="./ChangePassword">Password</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(activePage == "TwoFactorAuthentication" ? "active" : "")" aria-current="@(activePage == "TwoFactorAuthentication" ? "page" : null)" asp-page="./TwoFactorAuthentication">Two-factor authentication</a>
+    </li>
+</ul>

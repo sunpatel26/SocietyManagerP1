@@ -1,0 +1,137 @@
+@model SocietyManager.Controllers.UnitsPageModel
+@{ ViewData["Title"] = "Homes & units"; }
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>@await Html.PartialAsync("_Icon", "building") Homes &amp; units</h1>
+        <p>Manage homes, maintenance charges, and assigned society members.</p>
+    </div>
+</div>
+@if(TempData["Message"] is string message){<div class="alert alert-info">@message</div>}
+
+<section class="unit-create-shell">
+    <div class="unit-create-heading">
+        <div>
+            <span class="unit-section-kicker">NEW HOUSE</span>
+            <h2>Add a house or unit</h2>
+        </div>
+    </div>
+    <form asp-action="AddUnit" method="post" class="unit-create-form">
+        <div class="unit-create-fields">
+            <div class="unit-field">
+                <label for="unitNumber">Unit / flat number</label>
+                <input id="unitNumber" name="unitNumber" class="form-control" placeholder="e.g. House No. 1" required />
+            </div>
+            <div class="unit-field">
+                <label for="unitType">House / unit type</label>
+                <select id="unitType" name="unitType" class="form-select" required>
+                    @foreach (var type in (IReadOnlyList<SocietyManager.Models.OrganizationMasterValue>)ViewBag.UnitTypes)
+                    {
+                        <option value="@type.Name">@type.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="unit-field">
+                <label for="monthlyCharge">Monthly maintenance charge</label>
+                <div class="maintenance-input">
+                    <span>@ViewBag.Currency</span>
+                    <input id="monthlyCharge" name="monthlyCharge" type="number" min="0" step="0.01" class="form-control" placeholder="0.00" required />
+                </div>
+            </div>
+        </div>
+        <div class="unit-member-picker">
+            <div class="unit-member-heading">
+                <div>
+                    <label>Owner / resident members</label>
+                    <small>Choose one or more society members</small>
+                </div>
+                <span class="member-selection-count" data-count-for="createMembers">0 selected</span>
+            </div>
+            <div class="unit-member-options" id="createMembers">
+                @foreach (var member in Model.Members)
+                {
+                    <label class="member-option">
+                        <input type="checkbox" name="residentUserIds" value="@member.UserId" />
+                        <span class="member-avatar">@((string.IsNullOrWhiteSpace(member.Name) ? member.Email : member.Name).Substring(0, 1).ToUpperInvariant())</span>
+                        <span class="member-option-text">
+                            <strong>@(string.IsNullOrWhiteSpace(member.Name) ? "Society member" : member.Name)</strong>
+                            <small>@member.Email</small>
+                        </span>
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="unit-create-actions">
+            <button type="reset" class="btn btn-outline-primary">Clear</button>
+            <button type="submit" class="btn btn-primary">@await Html.PartialAsync("_Icon", "plus") Add house</button>
+        </div>
+    </form>
+</section>
+
+<div class="unit-list-heading">
+    <div>
+        <span class="unit-section-kicker">REGISTERED HOMES</span>
+        <h2>@Model.Units.Count house@(Model.Units.Count == 1 ? "" : "s")</h2>
+    </div>
+</div>
+<div class="house-grid">
+    @foreach (var unit in Model.Units)
+    {
+        var ids = Model.MemberIdsByUnit.TryGetValue(unit.Id, out var unitIds) ? unitIds : Array.Empty<string>();
+        <article class="house-card">
+            <div class="house-card-main">
+                <div class="house-card-title">
+                    <div class="house-icon">@await Html.PartialAsync("_Icon", "building")</div>
+                    <div>
+                        <h2>@unit.UnitNumber</h2>
+                        <p>@unit.UnitType</p>
+                    </div>
+                </div>
+                <div class="house-charge">
+                    <span>Monthly maintenance</span>
+                    <strong>@ViewBag.Currency @unit.MonthlyCharge.ToString("N2")</strong>
+                </div>
+                <a asp-action="EditUnit" asp-route-id="@unit.Id" class="btn btn-sm btn-outline-primary house-edit-button">
+                    @await Html.PartialAsync("_Icon", "edit") Edit house details
+                </a>
+            </div>
+            <form asp-action="AssignUnitMembers" method="post" class="house-member-panel">
+                <input type="hidden" name="unitId" value="@unit.Id" />
+                <div class="unit-member-heading">
+                    <div>
+                        <strong>Assigned members</strong>
+                        <small>@ids.Count member@(ids.Count == 1 ? "" : "s")</small>
+                    </div>
+                    <span class="member-selection-count" data-count-for="members-@unit.Id">@ids.Count selected</span>
+                </div>
+                <div class="unit-member-options compact" id="members-@unit.Id">
+                    @foreach (var member in Model.Members)
+                    {
+                        var selected = ids.Contains(member.UserId);
+                        <label class="member-option">
+                            <input type="checkbox" name="residentUserIds" value="@member.UserId" checked="@selected" />
+                            <span class="member-avatar">@((string.IsNullOrWhiteSpace(member.Name) ? member.Email : member.Name).Substring(0, 1).ToUpperInvariant())</span>
+                            <span class="member-option-text">
+                                <strong>@(string.IsNullOrWhiteSpace(member.Name) ? "Society member" : member.Name)</strong>
+                                <small>@member.Email</small>
+                            </span>
+                        </label>
+                    }
+                </div>
+                <button type="submit" class="btn btn-primary house-save-button">Save members</button>
+            </form>
+        </article>
+    }
+</div>
+
+<script>
+    document.querySelectorAll('.unit-member-options').forEach(function (container) {
+        var count = document.querySelector('[data-count-for="' + container.id + '"]');
+        var update = function () {
+            var total = container.querySelectorAll('input:checked').length;
+            if (count) count.textContent = total + ' selected';
+        };
+        container.addEventListener('change', update);
+        update();
+    });
+</script>

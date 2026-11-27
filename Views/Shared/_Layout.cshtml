@@ -1,0 +1,199 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SocietyManager</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="~/images/logos/logo-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/images/logos/logo-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="~/images/logos/logo-48x48.png" />
+    <link rel="apple-touch-icon" sizes="128x128" href="~/images/logos/logo-128x128.png" />
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    <script type="importmap"></script>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const validThemes = ["light", "dark", "contrast"];
+            try {
+                const theme = localStorage.getItem("societyManager.theme");
+                const fontSize = Number(localStorage.getItem("societyManager.fontSize"));
+                const accentColor = localStorage.getItem("societyManager.accentColor");
+                if (validThemes.includes(theme)) root.dataset.theme = theme;
+                if (Number.isFinite(fontSize) && fontSize >= 14 && fontSize <= 22) {
+                    root.style.setProperty("--user-font-size", `${fontSize}px`);
+                }
+                if (accentColor && /^#[0-9a-f]{6}$/i.test(accentColor)) {
+                    root.style.setProperty("--user-accent", accentColor);
+                }
+            } catch (error) {
+                console.warn("Appearance preferences could not be loaded.", error);
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SocietyManager.styles.css" asp-append-version="true" />
+</head>
+@{
+    var isLoginPage = Context.Request.Path.StartsWithSegments("/Identity/Account/Login", StringComparison.OrdinalIgnoreCase);
+    var isSetupPage = Context.Request.Path.StartsWithSegments("/Setup", StringComparison.OrdinalIgnoreCase);
+    var isResendEmailPage = Context.Request.Path.StartsWithSegments("/Identity/Account/ResendEmailConfirmation", StringComparison.OrdinalIgnoreCase);
+    var isForgotPasswordPage = Context.Request.Path.StartsWithSegments("/Identity/Account/ForgotPassword", StringComparison.OrdinalIgnoreCase);
+    var bodyClass = isLoginPage ? "login-page" : isSetupPage ? "setup-page" : isResendEmailPage ? "resend-email-page" : isForgotPasswordPage ? "forgot-password-page" : "";
+}
+<body class="@bodyClass">
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="icon-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1" /><rect x="13" y="3" width="8" height="5" rx="1" /><rect x="13" y="10" width="8" height="11" rx="1" /><rect x="3" y="13" width="8" height="8" rx="1" /></symbol>
+        <symbol id="icon-request" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></symbol>
+        <symbol id="icon-complaint" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z" /><path d="M8 11h.01M12 11h.01M16 11h.01" /></symbol>
+        <symbol id="icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" /></symbol>
+        <symbol id="icon-payment" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20M6 15h4" /></symbol>
+        <symbol id="icon-work" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="18" rx="2" /><path d="M9 4V2h6v2M8 12l2 2 5-5M8 18h8" /></symbol>
+        <symbol id="icon-suggestion" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M8 14a7 7 0 1 1 8 0c-.8.6-1 1.2-1 2H9c0-.8-.2-1.4-1-2z" /></symbol>
+        <symbol id="icon-ledger" viewBox="0 0 24 24"><path d="M4 6h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h14" /><path d="M16 13h6M17 13a1 1 0 1 0 0 .01" /></symbol>
+        <symbol id="icon-meeting" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="17" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 18h3" /></symbol>
+        <symbol id="icon-members" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></symbol>
+        <symbol id="icon-building" viewBox="0 0 24 24"><path d="M3 21V5l9-3 9 3v16M3 21h18M8 8h1M15 8h1M8 12h1M15 12h1M10 21v-5h4v5" /></symbol>
+        <symbol id="icon-departments" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.6-1.4-2.4L7.1 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2z" /></symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+        <symbol id="icon-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12" /></symbol>
+        <symbol id="icon-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13" /></symbol>
+        <symbol id="icon-login" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></symbol>
+        <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M14 17l5-5-5-5M19 12H9M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7" /></symbol>
+        <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></symbol>
+        <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></symbol>
+        <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4M12 15v3" /></symbol>
+        <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z" /></symbol>
+    </svg>
+    <button class="sidebar-toggle btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appSidebar"
+            aria-controls="appSidebar" aria-label="Open navigation menu">
+        <span class="sidebar-toggle-icon" aria-hidden="true"></span>
+        Menu
+    </button>
+    <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
+        <div class="sidebar-header">
+            @await Component.InvokeAsync("OrganizationBranding")
+            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" aria-label="Close navigation menu"></button>
+        </div>
+        <div class="offcanvas-body">
+            @if (User.Identity?.IsAuthenticated == true && !User.IsInRole(SocietyManager.Models.PlatformRoleCodes.SuperDeveloper) && !User.IsInRole(SocietyManager.Models.PlatformRoleCodes.Builder))
+            {
+                @await Component.InvokeAsync("OrganizationSwitcher")
+            }
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">@await Html.PartialAsync("_Icon", "dashboard") Dashboard</a>
+                    </li>
+                    @if (User.Identity?.IsAuthenticated == true) {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Operations" asp-action="Requests">@await Html.PartialAsync("_Icon", "request") Requests</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Operations" asp-action="Complaints">@await Html.PartialAsync("_Icon", "complaint") Complaints</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Operations" asp-action="Maintenance">@await Html.PartialAsync("_Icon", "home") Maintenance</a></li>
+                    }
+                </ul>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="sidebar-settings">
+                        <div class="sidebar-section-label">@await Html.PartialAsync("_Icon", "settings") SETTINGS</div>
+                        <ul class="navbar-nav">
+                            @if (User.HasClaim("organization_permission", SocietyManager.Models.PermissionCodes.ManageMembers))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Operations" asp-action="Members">@await Html.PartialAsync("_Icon", "members") Members &amp; roles</a></li>
+                            }
+                            @if (User.HasClaim("organization_permission", SocietyManager.Models.PermissionCodes.ManageUnits))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Operations" asp-action="Units">@await Html.PartialAsync("_Icon", "building") Homes &amp; units</a></li>
+                            }
+                            @if (User.HasClaim("organization_permission", SocietyManager.Models.PermissionCodes.ManageDepartments))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Operations" asp-action="Departments">@await Html.PartialAsync("_Icon", "departments") Departments</a></li>
+                            }
+                            @if (User.HasClaim("organization_permission", SocietyManager.Models.PermissionCodes.ManageRolesAndPermissions))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Operations" asp-action="RolesAndPermissions">@await Html.PartialAsync("_Icon", "lock") Roles &amp; permissions</a></li>
+                            }
+                            @if (User.Claims.Any(claim => claim.Type == "organization_id"))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Operations" asp-action="OrganizationSettings">@await Html.PartialAsync("_Icon", "building") Organization profile</a></li>
+                            }
+                            @if (User.HasClaim("organization_permission", SocietyManager.Models.PermissionCodes.ManageMasterData))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-controller="Operations" asp-action="MasterData">@await Html.PartialAsync("_Icon", "settings") Master data</a></li>
+                            }
+                        </ul>
+                    </div>
+                    @if (User.IsInRole(SocietyManager.Models.PlatformRoleCodes.SuperDeveloper) || User.IsInRole(SocietyManager.Models.PlatformRoleCodes.Builder))
+                    {
+                        <div class="sidebar-settings">
+                            <div class="sidebar-section-label">@await Html.PartialAsync("_Icon", "settings") PLATFORM</div>
+                            <ul class="navbar-nav">
+                                <li class="nav-item"><a class="nav-link" asp-controller="Platform" asp-action="Organizations">@await Html.PartialAsync("_Icon", "building") Organizations</a></li>
+                                @if (User.IsInRole(SocietyManager.Models.PlatformRoleCodes.SuperDeveloper))
+                                {
+                                    <li class="nav-item"><a class="nav-link" asp-controller="Platform" asp-action="Builders">@await Html.PartialAsync("_Icon", "members") Builders</a></li>
+                                    <li class="nav-item"><a class="nav-link" asp-controller="ErrorTickets" asp-action="Index">@await Html.PartialAsync("_Icon", "complaint") Error tickets</a></li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                }
+            </nav>
+            <div class="sidebar-account">
+                <details class="appearance-settings">
+                    <summary>Appearance</summary>
+                    <div class="appearance-controls">
+                        <label for="theme-choice">Theme</label>
+                        <select id="theme-choice" class="form-select form-select-sm">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                            <option value="contrast">High contrast</option>
+                        </select>
+                        <label for="font-size-choice">Font size <output id="font-size-value">16 px</output></label>
+                        <input id="font-size-choice" class="form-range" type="range" min="14" max="22" step="1" value="16" />
+                        <label for="accent-color-choice">Accent color</label>
+                        <input id="accent-color-choice" class="form-control form-control-color" type="color" value="#7189ce" />
+                    </div>
+                </details>
+                <partial name="_LoginPartial" />
+            </div>
+        </div>
+    </aside>
+    <div class="app-content">
+        @if (isLoginPage || isSetupPage || isResendEmailPage || isForgotPasswordPage)
+        {
+            <div class="auth-brand-logo" aria-label="Society Manager">
+                <img src="~/images/logos/logo-128x128.png" alt="Society Manager" width="96" height="96" />
+            </div>
+        }
+        <main role="main" class="container app-container pb-3">
+            @RenderBody()
+        </main>
+        <footer class="app-footer"><div class="container">Housing Society Management · Secure organization workspace</div></footer>
+    </div>
+
+    @if (TempData["PopupMessage"] is string popupMessage)
+    {
+        <div class="modal fade" id="messagePopup" tabindex="-1" aria-labelledby="messagePopupTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="messagePopupTitle">Notice</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" role="alert" aria-live="assertive">@popupMessage</div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

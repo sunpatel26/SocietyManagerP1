@@ -1,0 +1,31 @@
+@model SocietyManager.Controllers.EditMemberModel
+@{
+    ViewData["Title"] = "Edit member";
+}
+
+<div class="form-shell">
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1 class="form-title">@await Html.PartialAsync("_Icon", "members") Edit member details</h1>
+    <p>The member's login email and organization roles are not changed here.</p>
+
+    <form asp-action="EditMember" method="post">
+        <input asp-for="UserId" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <label asp-for="FirstName" class="form-label mt-3"></label>
+        <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+
+        <label asp-for="LastName" class="form-label mt-3"></label>
+        <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+
+        <label asp-for="Mobile" class="form-label mt-3"></label>
+        <input asp-for="Mobile" class="form-control" autocomplete="tel" />
+        <span asp-validation-for="Mobile" class="text-danger"></span>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a asp-action="Members" class="btn btn-outline-primary">Cancel</a>
+        </div>
+    </form>
+</div>

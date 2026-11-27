@@ -1,0 +1,106 @@
+@model SocietyManager.Controllers.MembersPageModel
+@{ ViewData["Title"] = "Members & roles"; }
+<div class="page-heading"><div><span class="eyebrow">ADMINISTRATION</span><h1>@await Html.PartialAsync("_Icon", "members") Members &amp; roles</h1><p>Create society member accounts and assign organization responsibilities.</p></div><a asp-action="NewMember" class="btn btn-primary">@await Html.PartialAsync("_Icon", "plus") Create member</a></div>
+@if(TempData["Message"] is string message){<div class="alert alert-info">@message</div>}
+<form asp-action="Members" method="get" class="member-filter-shell">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-5">
+            <label asp-for="Search" class="form-label">Search name or email</label>
+            <input asp-for="Search" class="form-control" type="search" placeholder="Enter a name or email" />
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label asp-for="RoleMasterId" class="form-label">Role</label>
+            <select asp-for="RoleMasterId" class="form-select">
+                <option value="">All roles</option>
+                @foreach (var role in Model.Roles)
+                {
+                    <option value="@role.Id">@role.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label for="memberStatus" class="form-label">Status</label>
+            <select id="memberStatus" name="isActive" class="form-select">
+                <option value="" selected="@(Model.IsActive is null ? "selected" : null)">All statuses</option>
+                <option value="true" selected="@(Model.IsActive == true ? "selected" : null)">Active</option>
+                <option value="false" selected="@(Model.IsActive == false ? "selected" : null)">Deactivated</option>
+            </select>
+        </div>
+        <div class="col-12 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a asp-action="Members" class="btn btn-outline-primary">Clear</a>
+        </div>
+    </div>
+</form>
+<h2 class="section-title">Organization members (@(Model.IsFiltered ? $"{Model.Members.Count} of {Model.TotalCount}" : Model.TotalCount.ToString()))</h2>
+<div class="member-grid">
+    @foreach (var x in Model.Members)
+    {
+        <article class="record-card member-card">
+            <div class="member-card-content">
+                <div class="member-card-heading">
+                    <strong class="member-name">@(string.IsNullOrWhiteSpace(x.Name) ? x.Email : x.Name)</strong>
+                    <span class="status-pill @(x.IsActive ? "status-active" : "status-inactive")">
+                        @(x.IsActive ? "Active" : "Deactivated")
+                    </span>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="member-email">@x.Email</span>
+                </div>
+                <section class="member-houses" aria-label="Associated houses">
+                    <strong>Associated houses</strong>
+                    @if (x.Houses.Count > 0)
+                    {
+                        <ul>
+                            @foreach (var house in x.Houses)
+                            {
+                                <li>
+                                    <span>
+                                        <b>@house.UnitNumber</b> · @house.UnitType
+                                        @if (house.IsPrimary)
+                                        {
+                                            <span class="house-primary-pill">Primary</span>
+                                        }
+                                    </span>
+                                    <small>
+                                        @(string.IsNullOrWhiteSpace(house.OwnerName) ? "Owner/resident not specified" : house.OwnerName)
+                                        · @ViewBag.Currency @house.MonthlyCharge.ToString("N2") / month
+                                    </small>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <small>No house associated</small>
+                    }
+                </section>
+                <div class="member-card-roles d-flex flex-wrap gap-2">
+                    @foreach (var roleName in x.RoleNames)
+                    {
+                        <span class="role-pill">@roleName</span>
+                    }
+                </div>
+            </div>
+            <form asp-action="ToggleMember" method="post" class="member-card-actions">
+                <input type="hidden" name="userId" value="@x.UserId" />
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-action="EditMember" asp-route-userId="@x.UserId" class="btn btn-sm btn-outline-primary">
+                        @await Html.PartialAsync("_Icon", "edit") Edit details
+                    </a>
+                    <button type="submit" class="btn btn-sm @(x.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                            aria-label="@(x.IsActive ? "Deactivate" : "Activate") society access for @x.Email">
+                        @await Html.PartialAsync("_Icon", x.IsActive ? "close" : "check")
+                        @(x.IsActive ? "Deactivate" : "Activate")
+                    </button>
+                </div>
+            </form>
+        </article>
+    }
+    @if (Model.Members.Count == 0)
+    {
+        <div class="empty-panel">
+            @(Model.IsFiltered ? "No members match the selected filters." : "No organization members yet.")
+        </div>
+    }
+</div>

@@ -1,0 +1,41 @@
+@{ ViewData["Title"] = "Dashboard"; }
+<section class="welcome-panel mb-4">
+    <div>
+        <span class="eyebrow">SOCIETY OVERVIEW</span>
+        <h1 class="dashboard-organization-title">
+            @if (ViewBag.OrganizationLogoPath is string logoPath && !string.IsNullOrWhiteSpace(logoPath))
+            {
+                <img class="dashboard-organization-logo" src="@logoPath" alt="@ViewBag.Organization logo" />
+            }
+            else
+            {
+                @await Html.PartialAsync("_Icon", "building")
+            }
+            @ViewBag.Organization
+        </h1>
+        <p>Your community, organized in one place.</p>
+    </div>
+    <span class="role-pill">@await Html.PartialAsync("_Icon", "members") @ViewBag.Role</span>
+</section>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><a class="stat-card" asp-controller="Operations" asp-action="Requests">@await Html.PartialAsync("_Icon", "request")<span>Open requests</span><strong>@ViewBag.OpenRequests</strong></a></div>
+    <div class="col-6 col-lg-3"><a class="stat-card" asp-controller="Operations" asp-action="Complaints">@await Html.PartialAsync("_Icon", "complaint")<span>Active complaints</span><strong>@ViewBag.OpenComplaints</strong></a></div>
+    @if (User.HasClaim("organization_permission", SocietyManager.Models.PermissionCodes.ReviewMaintenancePayments))
+    {
+        <div class="col-6 col-lg-3"><a class="stat-card" asp-controller="Operations" asp-action="Payments">@await Html.PartialAsync("_Icon", "payment")<span>Payments to review</span><strong>@ViewBag.PendingPayments</strong></a></div>
+    }
+    <div class="col-6 col-lg-3"><a class="stat-card" asp-controller="Operations" asp-action="Work">@await Html.PartialAsync("_Icon", "work")<span>Open work</span><strong>@ViewBag.OpenWork</strong></a></div>
+</div>
+<h2 class="section-title">@await Html.PartialAsync("_Icon", "dashboard") Your workspace</h2>
+<div class="row g-3">
+    <div class="col-12 col-md-6 col-xl-4"><a class="module-card" asp-controller="Operations" asp-action="Requests"><span class="module-icon">@await Html.PartialAsync("_Icon", "request")</span><span><b>Requests & approvals</b><small>Submit a request and follow its progress.</small></span></a></div>
+    <div class="col-12 col-md-6 col-xl-4"><a class="module-card" asp-controller="Operations" asp-action="Complaints"><span class="module-icon">@await Html.PartialAsync("_Icon", "complaint")</span><span><b>Complaints</b><small>Report an issue and track its resolution.</small></span></a></div>
+    <div class="col-12 col-md-6 col-xl-4"><a class="module-card" asp-controller="Operations" asp-action="Suggestions"><span class="module-icon">@await Html.PartialAsync("_Icon", "suggestion")</span><span><b>Suggestions</b><small>Share ideas with your community.</small></span></a></div>
+    @if (User.HasClaim("organization_permission", SocietyManager.Models.PermissionCodes.ManageLedger))
+    {
+        <div class="col-12 col-md-6 col-xl-4"><a class="module-card" asp-controller="Operations" asp-action="Ledger"><span class="module-icon">@await Html.PartialAsync("_Icon", "ledger")</span><span><b>Petty cash</b><small>Review the organization cash ledger.</small></span></a></div>
+    }
+    <div class="col-12 col-md-6 col-xl-4"><a class="module-card" asp-controller="Operations" asp-action="Maintenance"><span class="module-icon">@await Html.PartialAsync("_Icon", "home")</span><span><b>Maintenance</b><small>View dues and payment history.</small></span></a></div>
+    <div class="col-12 col-md-6 col-xl-4"><a class="module-card" asp-controller="Operations" asp-action="Meetings"><span class="module-icon">@await Html.PartialAsync("_Icon", "meeting")</span><span><b>Meetings</b><small>Agendas, notices, and minutes.</small></span></a></div>
+    <div class="col-12 col-md-6 col-xl-4"><a class="module-card" asp-controller="Operations" asp-action="Work"><span class="module-icon">@await Html.PartialAsync("_Icon", "work")</span><span><b>Work tracking</b><small>Assignments and due dates.</small></span></a></div>
+</div>

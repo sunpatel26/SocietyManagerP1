@@ -1,0 +1,14 @@
+@model SocietyManager.ViewComponents.OrganizationSwitcherModel
+<form asp-controller="Home" asp-action="SwitchOrganization" method="post" class="organization-switcher">
+    <label for="active-organization" class="form-label">Active organization</label>
+    <select id="active-organization" name="organizationId" class="form-select">
+        @foreach (var organization in Model.Organizations)
+        {
+            <option value="@organization.Id" selected="@(organization.Id == Model.CurrentOrganizationId)">
+                @organization.Name
+            </option>
+        }
+    </select>
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+    <button type="submit" class="btn btn-outline-primary btn-sm mt-2">Switch</button>
+</form>

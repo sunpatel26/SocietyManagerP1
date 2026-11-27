@@ -1,0 +1,96 @@
+@model SocietyManager.Controllers.CreateOrganizationModel
+@{
+    ViewData["Title"] = "Create organization";
+}
+
+<div class="form-shell">
+    <span class="eyebrow">PLATFORM ADMINISTRATION</span>
+    <h1 class="form-title">@await Html.PartialAsync("_Icon", "building") Create organization</h1>
+    <p>Set up the organization and its first Organization Admin. @(User.IsInRole(SocietyManager.Models.PlatformRoleCodes.Builder) ? "It will be assigned to your Builder account." : "You can assign it to a Builder.")</p>
+    <form asp-action="CreateOrganization" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <label asp-for="Name" class="mt-2"></label>
+        <input asp-for="Name" class="form-control" autocomplete="organization" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+
+        <label asp-for="Logo" class="form-label mt-3"></label>
+        <input asp-for="Logo" class="form-control" type="file" accept="image/png,image/jpeg,image/webp" />
+        <span asp-validation-for="Logo" class="text-danger"></span>
+        <small class="form-text">PNG, JPEG, or WebP; maximum 2 MB.</small>
+
+        <label asp-for="Type" class="mt-3"></label>
+        <input asp-for="Type" class="form-control" />
+        <span asp-validation-for="Type" class="text-danger"></span>
+
+        <label asp-for="Address" class="mt-3"></label>
+        <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Address" class="text-danger"></span>
+
+        <div class="row g-3 mt-1">
+            <div class="col-md-6">
+                <label asp-for="Phone"></label>
+                <input asp-for="Phone" class="form-control" autocomplete="tel" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Currency"></label>
+                <input asp-for="Currency" class="form-control" />
+                <span asp-validation-for="Currency" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="MaintenanceDueDay"></label>
+                <input asp-for="MaintenanceDueDay" class="form-control" type="number" min="1" max="28" />
+                <span asp-validation-for="MaintenanceDueDay" class="text-danger"></span>
+            </div>
+            @if (User.IsInRole(SocietyManager.Models.PlatformRoleCodes.SuperDeveloper))
+            {
+                <div class="col-md-6">
+                    <label asp-for="BuilderUserId">Assigned Builder</label>
+                    <select asp-for="BuilderUserId" class="form-select">
+                        <option value="">Unassigned</option>
+                        @foreach (var builder in Model.BuilderOptions)
+                        {
+                            <option value="@builder.Id">@builder.Email</option>
+                        }
+                    </select>
+                    <span asp-validation-for="BuilderUserId" class="text-danger"></span>
+                </div>
+            }
+        </div>
+
+        <h2 class="section-title">First Organization Admin</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="AdminFirstName"></label>
+                <input asp-for="AdminFirstName" class="form-control" autocomplete="given-name" />
+                <span asp-validation-for="AdminFirstName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AdminLastName"></label>
+                <input asp-for="AdminLastName" class="form-control" autocomplete="family-name" />
+                <span asp-validation-for="AdminLastName" class="text-danger"></span>
+            </div>
+        </div>
+        <label asp-for="AdminEmail" class="mt-3"></label>
+        <input asp-for="AdminEmail" class="form-control" autocomplete="email" />
+        <span asp-validation-for="AdminEmail" class="text-danger"></span>
+        <label asp-for="AdminMobile" class="mt-3"></label>
+        <input asp-for="AdminMobile" class="form-control" autocomplete="tel" />
+        <span asp-validation-for="AdminMobile" class="text-danger"></span>
+        <label asp-for="AdminPassword" class="mt-3"></label>
+        <input asp-for="AdminPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="AdminPassword" class="text-danger"></span>
+        <label asp-for="ConfirmAdminPassword" class="mt-3"></label>
+        <input asp-for="ConfirmAdminPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmAdminPassword" class="text-danger"></span>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">@await Html.PartialAsync("_Icon", "plus") Create organization</button>
+            <a asp-action="Organizations" class="btn btn-outline-primary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
